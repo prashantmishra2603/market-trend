@@ -1,0 +1,264 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import { Inter } from 'next/font/local';
+import { LogOut, User, Menu, Settings, ChevronDown } from 'lucide-react';
+
+const inter = Inter({ subsets: ['latin'] });
+
+// Comparison data for the dashboard KPI cards
+const kpiData = {
+  totalSimulations: 124,
+  simulationsThisMonth: 23,
+  availableCredits: 18,
+  currentSubscription: 'Monthly (₹1,499)',
+  avgAdoptionScore: 67,
+};
+
+// Simulation card data
+const simulationCards = [
+  { id: 1, title: 'Organic Face Cream', mode: 'deep', status: 'completed', adoptionScore: 67, date: '2 days ago', credits: 2 },
+  { id: 2, title: 'Electric Kettle Launch', mode: 'standard', status: 'completed', adoptionScore: 82, date: '15 days ago', credits: 1 },
+  { id: 3, title: 'Mobile App Beta', mode: 'standard', status: 'processing', adoptionScore: null, date: '2 days ago', credits: 1 },
+  { id: 4, title: 'Fashion Collection Test', mode: 'deep', status: 'completed', adoptionScore: 74, date: '1 month ago', credits: 2 },
+];
+
+export const DashboardPage = () => {
+  const [userName, setUserName] = useState('Premium User');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-bg font-inter antialiased">
+      {/* Header */}
+      <header className="border-b border-border bg-bgSoft py-3">
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Menu className="w-8 h-8 text-accent" />
+            <h1 className="text-xl font-bold text-white">Market Trends AI</h1>
+          </div>
+          <div className="relative">
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="p-2 bg-card border border-border rounded-md hover:bg-card-soft transition-colors"
+              aria-label="Toggle sidebar"
+            >
+              <ChevronDown className="w-4 h-4" />
+            </button>
+            <span className="text-sm font-medium text-white">{userName}</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="flex min-h-screen">
+        {/* Sidebar */}
+        <nav className={`sidebar w-64 h-screen bg-bgSoft border-r border-border ${sidebarCollapsed ? 'transform -translate-x-full transition-transform' : ''} min-h-screen flex flex-col pt-6`}>
+          <div className="pb-6">
+            <Menu className="w-10 h-10 mx-auto mb-3 text-accent" />
+            <h2 className="text-xl font-bold text-white tracking-tight">Market Trends AI</h2>
+            <p className="text-xs text-muted-soft mt-1">Indian Consumer Simulation</p>
+          </div>
+          
+          <nav className="flex flex-col space-y-1 px-2">
+            <button
+              onClick={() => window.location.href = '/dashboard'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Dashboard</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/new-simulation'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">New Simulation</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/simulations'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Simulation History</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/reports'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Saved Reports</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/audience-insights'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Audience Insights</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/pricing'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Pricing & Plans</span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/wallet'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Wallet & Credits</span>
+              <span className="ml-2 text-xs font-medium {!$sidebarCollapsed ? 'text-white' : 'text-muted-soft'}">
+                {18}
+              </span>
+            </button>
+            <button
+              onClick={() => window.location.href = '/settings'}
+              className={`flex items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                !sidebarCollapsed ? 'text-white hover:bg-accentSoft hover:text-accent' : 'text-muted-soft hover:bg-accentSoft hover:text-accent'
+              }`}
+              aria-pressed="false"
+            >
+              <Menu className="w-5 h-5 mr-2" />
+              <span className="hidden sm:inline">Settings</span>
+            </button>
+          </nav>
+        </div>
+
+        {/* Collapsed sidebar indicator */}
+        {sidebarCollapsed && (
+          <div className="flex-shrink-0 w-16 bg-bgSoft border-r border-border flex flex-col items-center justify-between px-2">
+            <Menu className="w-8 h-8 text-accent mb-3" />
+            <span className="text-xs text-muted-soft">Market Trends AI</span>
+            <ChevronDown className="w-4 h-4 text-muted-soft" />
+          </div>
+        )}
+
+        {/* Main Content Area */}
+        <main className="flex-1 p-6 overflow-y-auto">
+          {/* Welcome Section */}
+          <div className="card p-6 mb-8">
+            <div className="grid grid-cols-2 gap-6 items-start">
+              <div>
+                <h2 className="text-2xl font-bold text-white mb-4">
+                  Good afternoon, {userName}
+                </h2>
+                <p className="text-muted-soft">
+                  Welcome back to your dashboard
+                </p>
+              </div>
+              <div className="self-center">
+                <Menu className="w-10 h-10 rounded-full bg-accentSoft text-accent flex items-center justify-center" />
+              </div>
+            </div>
+          </div>
+
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {/* Total Simulations Card */}
+            <div className="card p-5 border-border rounded-md hover:bg-card-soft transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-md bg-accentSoft flex items-center justify-center flex-shrink-0">
+                  <Menu className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <p className="text-muted-soft text-xs">Total Simulations</p>
+                  <p className="text-2xl font-bold text-white">{kpiData.totalSimulations}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Simulations This Month Card */}
+            <div className="card p-5 border-border rounded-md hover:bg-card-soft transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-md bg-accentSoft flex items-center justify-center flex-shrink-0">
+                  <Menu className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <p className="text-muted-soft text-xs">Simulations This Month</p>
+                  <p className="text-2xl font-bold text-white">{kpiData.simulationsThisMonth}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Available Credits Card */}
+            <div className="card p-5 border-border rounded-md hover:bg-card-soft transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-md bg-cardSoft flex items-center justify-center flex-shrink-0">
+                  <Menu className="w-5 h-5 text-muted-soft" />
+                </div>
+                <div>
+                  <p className="text-muted-soft text-xs">Available Credits</p>
+                  <p className="text-2xl font-bold text-accent">{kpiData.availableCredits}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Avg Adoption Score Card */}
+            <div className="card p-5 border-border rounded-md hover:bg-card-soft transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-md bg-cardSoft flex items-center justify-center flex-shrink-0">
+                  <Menu className="w-5 h-5 text-muted-soft" />
+                </div>
+                <div>
+                  <p className="text-muted-soft text-xs">Avg Adoption Score</p>
+                  <p className="text-2xl font-bold text-white">{kpiData.avgAdoptionScore}%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Simulations Section */}
+          <div className="card p-6">
+            <h3 className="text-semibold text-white mb-4">Recent Simulations</h3>
+            <div className="space-y-3">
+              {simulationCards.map((sim) => (
+                <div
+                  key={sim.id}
+                  className={`flex items-center gap-3 p-3 bg-cardSoft rounded-md hover:bg-card transition-colors cursor-pointer`}
+                  onClick={() => window.location.href = '/simulations/' + sim.id}
+                >
+                  <div className="w-10 h-10 rounded-md bg-card flex items-center justify-center flex-shrink-0">
+                    <span className="text-sm font-medium text-muted-odd">
+                      {sim.title.substring(0, 3).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-truncate text-white">{sim.title}</p>
+                    <p className="text-xs text-muted-odd">
+                      {sim.adoptionScore !== null ? `${sim.adoptionScore}% adoption` : 'Processing...'}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium {sim.status === 'completed' ? 'text-accent' : 'text-muted-odd'}">
+                    {sim.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};

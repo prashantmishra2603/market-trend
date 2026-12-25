@@ -1,0 +1,16 @@
+{
+  "name": "market-trends-ai-backend",
+  "version": "1.0.0",
+  "description": "Market Trends AI - Backend API",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon --exec tsx src/server.ts --ext ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest --runInBand",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
