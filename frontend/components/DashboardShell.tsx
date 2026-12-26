@@ -60,7 +60,7 @@ export default function DashboardShell({
   useEffect(() => {
     const token = getAccessToken();
     if (!token) {
-      router.replace('/login');
+      window.location.replace('/login');
       return;
     }
 
@@ -71,7 +71,7 @@ export default function DashboardShell({
       .catch(() => {
         // apiFetch handles 401 refresh/redirect
       });
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
