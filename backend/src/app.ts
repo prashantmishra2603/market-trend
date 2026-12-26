@@ -26,9 +26,23 @@ export function createApp(): Express {
 
   app.use(helmet());
 
+  const allowedOrigins = new Set([
+    env.FRONTEND_URL.replace(/\/+$/, ''),
+    'https://frontend-hgoz.vercel.app',
+    'http://localhost:3000',
+    'http://localhost:3001',
+  ]);
+
   app.use(
     cors({
-      origin: [env.FRONTEND_URL, 'http://localhost:3000', 'http://localhost:3001'],
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.has(cleanOrigin) || /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(cleanOrigin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
+      },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
