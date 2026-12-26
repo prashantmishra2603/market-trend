@@ -59,16 +59,19 @@ export default function DashboardShell({
 
   useEffect(() => {
     const token = getAccessToken();
-    if (!token) return;
+    if (!token) {
+      router.replace('/login');
+      return;
+    }
 
     apiFetch<{ user: UserInfo }>('/api/auth/me')
       .then((data) => {
         if (data?.user) setUser(data.user);
       })
       .catch(() => {
-        // Session may not be active; keep graceful workspace view
+        // apiFetch handles 401 refresh/redirect
       });
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
