@@ -1,250 +1,427 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-import { ArrowLeft, Play, Save, Sparkles, AlertCircle, Zap } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import {
+  Sparkles,
+  Send,
+  RotateCcw,
+  ArrowRight,
+  AlertCircle,
+  Loader,
+} from 'lucide-react';
 import DashboardShell from '@/components/DashboardShell';
-import { apiFetch, getAccessToken } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-function NewSimulationForm() {
-  const router = useRouter();
+type ChatStep = 'title' | 'scenario' | 'tier' | 'depth' | 'running' | 'done';
+
+interface ChatMessage {
+  id: string;
+  role: 'ai' | 'user';
+  text: string;
+  chips?: Array<{ label: string; value: string }>;
+  resultCard?: {
+    id: string;
+    title: string;
+    adoptionScore: number;
+    buyers: number;
+    totalPersonas: number;
+    topObjection: string;
+    recommendation: string;
+  };
+}
+
+function ChatSimulationContent() {
   const searchParams = useSearchParams();
-  const initialTier = searchParams?.get('tier') || 'tier1';
+  const initialIdea = searchParams?.get('idea')?.trim() || '';
+  const initialTier = searchParams?.get('tier') || '';
 
-  const [title, setTitle] = useState('');
+  const [step, setStep] = useState<ChatStep>(initialIdea ? 'scenario' : 'title');
+  const [title, setTitle] = useState(initialIdea);
   const [scenario, setScenario] = useState('');
-  const [tier, setTier] = useState(initialTier);
-  const [personaCount, setPersonaCount] = useState(10);
-  const [mode, setMode] = useState<'standard' | 'deep' | 'enterprise'>('standard');
-  const [credits, setCredits] = useState<number | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [tier, setTier] = useState(initialTier || 'tier1');
+  const [input, setInput] = useState('');
   const [error, setError] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (initialIdea) {
+      return [
+        {
+          id: 'ai-1',
+          role: 'ai',
+          text: 'Hi! I’m Market Trends. What product, service, or business idea would you like to test today?',
+        },
+        { id: 'u-1', role: 'user', text: initialIdea },
+        {
+          id: 'ai-2',
+          role: 'ai',
+          text: `Great choice — "${initialIdea}". Tell me your pricing, sales channel (e.g. Blinkit, Amazon, offline), and key value proposition.`,
+          chips: [
+            {
+              label: '₹45/can on Blinkit & Zepto, zero sugar',
+              value: 'Priced at ₹45 per unit, sold via Blinkit, Zepto, and modern retail for busy urban professionals.',
+            },
+            {
+              label: '₹199/month subscription with UPI Autopay',
+              value: 'Mobile-first subscription at ₹199/month with UPI Autopay and vernacular support.',
+            },
+          ],
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'ai-1',
+        role: 'ai',
+        text: 'Hi! I’m Market Trends. What product, service, or business idea would you like to test today?',
+        chips: [
+          { label: 'Ayurvedic Sugar-Free Energy Drink', value: 'Ayurvedic Sugar-Free Energy Drink' },
+          { label: 'Hindi AI Coding & Interview App', value: 'Hindi AI Coding & Interview App' },
+          { label: 'Organic D2C Skincare Line', value: 'Organic D2C Skincare Line' },
+        ],
+      },
+    ];
+  });
+
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const token = getAccessToken();
-    if (!token) {
-      setIsLoggedIn(false);
-      return;
-    }
-    apiFetch<{ totalCredits?: number; planCredits?: number }>('/api/wallet')
-      .then((w) => setCredits(w.totalCredits ?? w.planCredits ?? 0))
-      .catch(() => {});
-  }, []);
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, step]);
 
-  const creditCost = mode === 'enterprise' ? 3 : mode === 'deep' ? 2 : 1;
-
-  const handleSubmit = async (runImmediately: boolean) => {
+  const resetChat = () => {
     setError('');
-    if (!getAccessToken()) {
-      setError('Please sign in to create or run a simulation.');
-      return;
-    }
-    if (!title.trim() || !scenario.trim()) {
-      setError('Please provide both a simulation title and a product scenario.');
-      return;
-    }
+    setTitle('');
+    setScenario('');
+    setTier('tier1');
+    setStep('title');
+    setInput('');
+    setMessages([
+      {
+        id: `ai-${Date.now()}`,
+        role: 'ai',
+        text: 'Hi! I’m Market Trends. What product, service, or business idea would you like to test today?',
+        chips: [
+          { label: 'Ayurvedic Sugar-Free Energy Drink', value: 'Ayurvedic Sugar-Free Energy Drink' },
+          { label: 'Hindi AI Coding & Interview App', value: 'Hindi AI Coding & Interview App' },
+          { label: 'Organic D2C Skincare Line', value: 'Organic D2C Skincare Line' },
+        ],
+      },
+    ]);
+  };
+
+  const runSimulation = async (
+    finalTitle: string,
+    finalScenario: string,
+    finalTier: string,
+    depthKey: string
+  ) => {
+    setError('');
+    setStep('running');
+
+    const config =
+      depthKey === 'enterprise'
+        ? { mode: 'enterprise', personaCount: 25, label: '25 Personas · Enterprise (3 credits)' }
+        : depthKey === 'deep'
+          ? { mode: 'deep', personaCount: 15, label: '15 Personas · Deep (2 credits)' }
+          : { mode: 'standard', personaCount: 10, label: '10 Personas · Standard (1 credit)' };
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-depth-${Date.now()}`, role: 'user', text: config.label },
+      {
+        id: `ai-run-${Date.now()}`,
+        role: 'ai',
+        text: `Got it! Interviewing ${config.personaCount} Indian consumer personas in ${finalTier.toUpperCase()} and calculating market adoption...`,
+      },
+    ]);
 
     try {
-      setLoading(true);
-      const data = await apiFetch<{ simulation: { _id: string } }>('/api/simulations', {
+      const data = await apiFetch<{
+        simulation: {
+          _id: string;
+          title: string;
+          personaCount: number;
+          result?: {
+            adoptionScore: number;
+            strongBuy: number;
+            likelyBuy: number;
+            topObjections?: string[];
+            recommendations?: string[];
+          };
+        };
+      }>('/api/simulations', {
         method: 'POST',
         body: JSON.stringify({
-          title: title.trim(),
-          scenario: scenario.trim(),
-          personaCount,
-          mode,
-          runImmediately,
+          title: finalTitle,
+          scenario: finalScenario,
+          personaCount: config.personaCount,
+          mode: config.mode,
+          runImmediately: true,
           filters: {
-            locations: [{ type: tier, value: tier.toUpperCase() }],
+            locations: [{ type: finalTier, value: finalTier.toUpperCase() }],
           },
         }),
       });
 
-      if (data.simulation?._id) {
-        router.push(`/dashboard/simulations/${data.simulation._id}`);
-      } else {
-        router.push('/dashboard/simulations');
-      }
+      const sim = data.simulation;
+      const r = sim.result;
+      setStep('done');
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-done-${Date.now()}`,
+          role: 'ai',
+          text: `Your market simulation for "${sim.title}" is complete! Here is your executive summary:`,
+          resultCard: {
+            id: sim._id,
+            title: sim.title,
+            adoptionScore: r?.adoptionScore ?? 0,
+            buyers: (r?.strongBuy || 0) + (r?.likelyBuy || 0),
+            totalPersonas: sim.personaCount,
+            topObjection: r?.topObjections?.[0] || 'Price sensitivity on first purchase',
+            recommendation: r?.recommendations?.[0] || 'Launch an entry-level trial pack',
+          },
+        },
+      ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create simulation.');
-    } finally {
-      setLoading(false);
+      setStep('depth');
+      setError(err instanceof Error ? err.message : 'Unable to run simulation.');
+    }
+  };
+
+  const handleAnswer = (value: string) => {
+    const clean = value.trim();
+    if (!clean) return;
+    setInput('');
+    setError('');
+
+    if (step === 'title') {
+      setTitle(clean);
+      setStep('scenario');
+      setMessages((prev) => [
+        ...prev,
+        { id: `u-${Date.now()}`, role: 'user', text: clean },
+        {
+          id: `ai-${Date.now() + 1}`,
+          role: 'ai',
+          text: `Nice! Now tell me about "${clean}" — what is your pricing, target channel, and main benefit?`,
+          chips: [
+            {
+              label: '₹45/unit on Blinkit & Zepto',
+              value: 'Priced at ₹45 per unit, distributed via Blinkit, Zepto, and modern retail.',
+            },
+            {
+              label: '₹199/month subscription with UPI',
+              value: 'Priced at ₹199/month with UPI Autopay and vernacular onboarding.',
+            },
+          ],
+        },
+      ]);
+      return;
+    }
+
+    if (step === 'scenario') {
+      setScenario(clean);
+      setStep('tier');
+      setMessages((prev) => [
+        ...prev,
+        { id: `u-${Date.now()}`, role: 'user', text: clean },
+        {
+          id: `ai-${Date.now() + 1}`,
+          role: 'ai',
+          text: 'Which Indian consumer market segment should I test first?',
+          chips: [
+            { label: '🏙️ Urban Tier-1 (Metros)', value: 'tier1' },
+            { label: '🌆 Tier-2 Cities', value: 'tier2' },
+            { label: '🏘️ Tier-3 Towns', value: 'tier3' },
+            { label: '🌾 Rural Markets', value: 'rural' },
+          ],
+        },
+      ]);
+      return;
+    }
+
+    if (step === 'tier') {
+      const normalized = clean.toLowerCase().includes('2')
+        ? 'tier2'
+        : clean.toLowerCase().includes('3')
+          ? 'tier3'
+          : clean.toLowerCase().includes('rural')
+            ? 'rural'
+            : clean === 'tier2' || clean === 'tier3' || clean === 'rural'
+              ? clean
+              : 'tier1';
+      setTier(normalized);
+      setStep('depth');
+      setMessages((prev) => [
+        ...prev,
+        { id: `u-${Date.now()}`, role: 'user', text: normalized.toUpperCase() },
+        {
+          id: `ai-${Date.now() + 1}`,
+          role: 'ai',
+          text: 'Almost ready! How many Indian consumer personas should I interview?',
+          chips: [
+            { label: '10 Personas · Standard (1 credit)', value: 'standard' },
+            { label: '15 Personas · Deep (2 credits)', value: 'deep' },
+            { label: '25 Personas · Enterprise (3 credits)', value: 'enterprise' },
+          ],
+        },
+      ]);
+      return;
+    }
+
+    if (step === 'depth') {
+      const depthKey = clean.toLowerCase().includes('enterprise') || clean.includes('25')
+        ? 'enterprise'
+        : clean.toLowerCase().includes('deep') || clean.includes('15')
+          ? 'deep'
+          : 'standard';
+      runSimulation(title, scenario, tier, depthKey);
+    }
+  };
+
+  const handleChipClick = (chipValue: string) => {
+    if (step === 'depth') {
+      runSimulation(title, scenario, tier, chipValue);
+    } else {
+      handleAnswer(chipValue);
     }
   };
 
   return (
     <DashboardShell breadcrumb="New Simulation">
-      <div className="ui-page-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <Link href="/dashboard/simulations" className="ui-btn-secondary" style={{ padding: '9px 12px' }}>
-            <ArrowLeft size={17} />
-          </Link>
+      <div className="cgpt-chat-shell">
+        <div className="cgpt-chat-header">
           <div>
-            <h1>New Simulation</h1>
-            <p>Describe your product idea and test how Indian consumers respond.</p>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1e293b', margin: 0 }}>
+              Market Trends Assistant
+            </h1>
+            <p style={{ fontSize: 13.5, color: '#64748b', margin: '3px 0 0' }}>
+              Answer 4 quick questions one by one to simulate Indian consumer reactions.
+            </p>
           </div>
+          <button type="button" onClick={resetChat} className="ui-btn-secondary">
+            <RotateCcw size={15} /> Reset chat
+          </button>
         </div>
 
-        {credits !== null && (
-          <div className="ui-badge purple" style={{ padding: '8px 14px', fontSize: 13 }}>
-            <Zap size={15} /> {credits} credits available
+        {error && (
+          <div className="ui-alert error">
+            <AlertCircle size={18} />
+            <span>{error}</span>
           </div>
         )}
-      </div>
 
-      {!isLoggedIn && (
-        <div className="ui-alert error" style={{ justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AlertCircle size={18} />
-            <span>Sign in to your workspace to run simulations and save results.</span>
-          </div>
-          <Link href="/login" className="ui-btn-primary" style={{ padding: '7px 14px', fontSize: 13 }}>
-            Sign in
-          </Link>
-        </div>
-      )}
+        <div className="cgpt-messages">
+          {messages.map((msg, idx) => {
+            const isLatest = idx === messages.length - 1;
+            return (
+              <div key={msg.id} className={`cgpt-msg-row ${msg.role}`}>
+                {msg.role === 'ai' && (
+                  <div className="cgpt-avatar ai">
+                    <Sparkles size={16} />
+                  </div>
+                )}
 
-      {error && (
-        <div className="ui-alert error">
-          <AlertCircle size={18} />
-          <span>{error}</span>
-        </div>
-      )}
+                <div className={msg.role === 'ai' ? 'cgpt-bubble-ai' : 'cgpt-bubble-user'}>
+                  <div>{msg.text}</div>
 
-      <div className="ui-grid-2">
-        <div className="ui-card">
-          <h2 className="ui-card-title">
-            <Sparkles size={18} color="#704de0" /> Simulation parameters
-          </h2>
-          <p className="ui-card-subtitle">Configure your target market and sample size.</p>
+                  {msg.chips && isLatest && step !== 'running' && step !== 'done' && (
+                    <div className="cgpt-chips">
+                      {msg.chips.map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          onClick={() => handleChipClick(chip.value)}
+                          className="cgpt-chip"
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-          <div className="ui-field">
-            <label htmlFor="sim-title">Simulation title</label>
-            <input
-              id="sim-title"
-              className="ui-input"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Sugar-Free Ayurvedic Energy Drink"
-            />
-          </div>
-
-          <div className="ui-field">
-            <label htmlFor="sim-scenario">Product &amp; pricing scenario</label>
-            <textarea
-              id="sim-scenario"
-              className="ui-textarea"
-              rows={4}
-              value={scenario}
-              onChange={(e) => setScenario(e.target.value)}
-              placeholder="Describe your product, price point (e.g. ₹45 per can), value proposition, and target channel..."
-            />
-          </div>
-
-          <div className="ui-grid-2">
-            <div className="ui-field">
-              <label htmlFor="sim-tier">Target market segment</label>
-              <select
-                id="sim-tier"
-                className="ui-select"
-                value={tier}
-                onChange={(e) => setTier(e.target.value)}
-              >
-                <option value="tier1">Urban Tier-1 (Metros)</option>
-                <option value="tier2">Tier-2 Cities</option>
-                <option value="tier3">Tier-3 Towns</option>
-                <option value="rural">Rural Markets</option>
-              </select>
-            </div>
-
-            <div className="ui-field">
-              <label htmlFor="sim-mode">Simulation depth</label>
-              <select
-                id="sim-mode"
-                className="ui-select"
-                value={mode}
-                onChange={(e) => setMode(e.target.value as 'standard' | 'deep' | 'enterprise')}
-              >
-                <option value="standard">Standard (1 credit)</option>
-                <option value="deep">Deep Analysis (2 credits)</option>
-                <option value="enterprise">Enterprise (3 credits)</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="ui-field">
-            <label htmlFor="sim-count">Consumer personas ({personaCount})</label>
-            <input
-              id="sim-count"
-              type="range"
-              min={5}
-              max={25}
-              step={5}
-              value={personaCount}
-              onChange={(e) => setPersonaCount(Number(e.target.value))}
-              style={{ accentColor: '#704de0' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 8 }}>
-            <button
-              type="button"
-              disabled={loading || !isLoggedIn}
-              onClick={() => handleSubmit(false)}
-              className="ui-btn-secondary"
-            >
-              <Save size={16} /> Save as draft
-            </button>
-
-            <button
-              type="button"
-              disabled={loading || !isLoggedIn}
-              onClick={() => handleSubmit(true)}
-              className="ui-btn-primary"
-            >
-              <Play size={16} /> {loading ? 'Running simulation...' : `Run simulation (${creditCost} credit${creditCost > 1 ? 's' : ''})`}
-            </button>
-          </div>
-        </div>
-
-        <div className="ui-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <h2 className="ui-card-title">Live preview</h2>
-            <p className="ui-card-subtitle">Summary of what your AI consumer panel will evaluate.</p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, borderRadius: 12, background: '#f8f9fd', border: '1px solid #eceff8' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5 }}>
-                <span style={{ color: '#64748b' }}>Title</span>
-                <strong style={{ color: '#1e293b' }}>{title || '—'}</strong>
+                  {msg.resultCard && (
+                    <div style={{ marginTop: 14, padding: 16, borderRadius: 12, background: '#f8f9fd', border: '1px solid #e5e8f4' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                        <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Adoption Score</span>
+                        <strong style={{ fontSize: 22, color: '#704de0' }}>{msg.resultCard.adoptionScore}%</strong>
+                      </div>
+                      <p style={{ fontSize: 13.5, color: '#334155', margin: '0 0 6px' }}>
+                        <strong>Likely buyers:</strong> {msg.resultCard.buyers} / {msg.resultCard.totalPersonas} personas
+                      </p>
+                      <p style={{ fontSize: 13.5, color: '#334155', margin: '0 0 6px' }}>
+                        <strong>Key objection:</strong> {msg.resultCard.topObjection}
+                      </p>
+                      <p style={{ fontSize: 13.5, color: '#334155', margin: '0 0 14px' }}>
+                        <strong>Recommendation:</strong> {msg.resultCard.recommendation}
+                      </p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                        <Link href={`/dashboard/simulations/${msg.resultCard.id}`} className="ui-btn-primary">
+                          Open Full Report <ArrowRight size={15} />
+                        </Link>
+                        <button type="button" onClick={resetChat} className="ui-btn-secondary">
+                          New Simulation
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5 }}>
-                <span style={{ color: '#64748b' }}>Target Tier</span>
-                <strong style={{ color: '#704de0' }}>{tier.toUpperCase()}</strong>
+            );
+          })}
+
+          {step === 'running' && (
+            <div className="cgpt-msg-row ai">
+              <div className="cgpt-avatar ai">
+                <Loader size={16} className="auth-spin" />
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5 }}>
-                <span style={{ color: '#64748b' }}>Sample Size</span>
-                <strong style={{ color: '#1e293b' }}>{personaCount} Indian Personas</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5 }}>
-                <span style={{ color: '#64748b' }}>Credit Cost</span>
-                <strong style={{ color: '#1e293b' }}>{creditCost} credit(s)</strong>
+              <div className="cgpt-bubble-ai" style={{ color: '#64748b' }}>
+                Analyzing consumer personas &amp; generating report...
               </div>
             </div>
+          )}
 
-            {scenario && (
-              <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: '#fafaff', border: '1px solid #eee9ff' }}>
-                <strong style={{ display: 'block', fontSize: 12, color: '#704de0', marginBottom: 6 }}>SCENARIO BRIEF</strong>
-                <p style={{ fontSize: 13.5, color: '#334155', lineHeight: 1.55, margin: 0 }}>{scenario}</p>
-              </div>
-            )}
-          </div>
-
-          <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid #eef0f6', fontSize: 13, color: '#64748b' }}>
-            Running a simulation deducts {creditCost} credit(s) from your wallet, records the transaction in your credit ledger, and generates persona-level feedback.
-          </div>
+          <div ref={bottomRef} />
         </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAnswer(input);
+          }}
+          className="cgpt-composer"
+        >
+          <input
+            type="text"
+            disabled={step === 'running' || step === 'done'}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={
+              step === 'title'
+                ? 'Type your product or business idea...'
+                : step === 'scenario'
+                  ? 'Describe pricing, channel, and key benefit...'
+                  : step === 'tier'
+                    ? 'Choose a segment above or type Tier-1 / Tier-2 / Tier-3...'
+                    : step === 'depth'
+                      ? 'Choose persona count above or type 10 / 15 / 25...'
+                      : step === 'done'
+                        ? 'Simulation complete — click Reset chat to start another'
+                        : 'Running simulation...'
+            }
+          />
+          <button
+            type="submit"
+            className="cgpt-send-btn"
+            disabled={!input.trim() || step === 'running' || step === 'done'}
+            aria-label="Send message"
+          >
+            <Send size={17} />
+          </button>
+        </form>
       </div>
     </DashboardShell>
   );
@@ -252,8 +429,8 @@ function NewSimulationForm() {
 
 export default function NewSimulationPage() {
   return (
-    <Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}>Loading simulation builder...</div>}>
-      <NewSimulationForm />
+    <Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}>Loading Market Trends Assistant...</div>}>
+      <ChatSimulationContent />
     </Suspense>
   );
 }

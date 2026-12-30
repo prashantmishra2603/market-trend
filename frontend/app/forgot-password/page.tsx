@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
           <span style={{ width: 32, height: 32, borderRadius: 9, background: '#704de0', color: '#fff', display: 'grid', placeItems: 'center' }}>
             <Sparkles size={17} />
           </span>
-          Market Trends AI
+          Market Trends
         </Link>
 
         <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1e293b', margin: '0 0 8px' }}>Reset your password</h1>

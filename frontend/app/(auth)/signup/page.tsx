@@ -34,7 +34,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (getAccessToken()) {
-      router.replace('/dashboard');
+      router.replace('/dashboard/simulations');
     }
   }, [router]);
 
@@ -77,8 +77,8 @@ export default function SignupPage() {
       setSuccess('Account created successfully! Redirecting...');
 
       setTimeout(() => {
-        router.push('/dashboard');
-      }, 900);
+        router.push('/dashboard/simulations');
+      }, 700);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to create account.'
@@ -99,7 +99,7 @@ export default function SignupPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={23} />
               </span>
-              <span>Market Trends AI</span>
+              <span>Market Trends</span>
             </Link>
 
             <div className="auth-brand-content">
@@ -144,7 +144,7 @@ export default function SignupPage() {
           </div>
 
           <div className="auth-brand-bottom">
-            <span>© 2026 Market Trends AI</span>
+            <span>© 2026 Market Trends</span>
             <span>Build. Validate. Launch.</span>
           </div>
         </section>
@@ -157,14 +157,14 @@ export default function SignupPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={21} />
               </span>
-              <span>Market Trends AI</span>
+              <span>Market Trends</span>
             </div>
 
             <div className="auth-heading">
               <span className="auth-welcome">GET STARTED FOR FREE</span>
               <h1>Create your account</h1>
               <p>
-                Join Market Trends AI and start exploring your market.
+                Join Market Trends and start exploring your market.
               </p>
             </div>
 

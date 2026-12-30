@@ -22,6 +22,8 @@ import {
   User,
   CreditCard,
   CheckCheck,
+  Plus,
+  MessageSquare,
 } from 'lucide-react';
 import { apiFetch, getAccessToken, setAccessToken } from '@/lib/api';
 
@@ -29,6 +31,12 @@ interface UserInfo {
   id?: string;
   name?: string;
   email?: string;
+}
+
+interface RecentSim {
+  _id: string;
+  title: string;
+  status: string;
 }
 
 interface DashboardShellProps {
@@ -53,6 +61,8 @@ export default function DashboardShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [user, setUser] = useState<UserInfo | null>(null);
+  const [credits, setCredits] = useState<number | null>(null);
+  const [recentSims, setRecentSims] = useState<RecentSim[]>([]);
   const [unreadCount, setUnreadCount] = useState(2);
 
   const searchRef = useRef<HTMLInputElement>(null);
@@ -64,13 +74,19 @@ export default function DashboardShell({
       return;
     }
 
-    apiFetch<{ user: UserInfo }>('/api/auth/me')
-      .then((data) => {
-        if (data?.user) setUser(data.user);
-      })
-      .catch(() => {
-        // apiFetch handles 401 refresh/redirect
-      });
+    Promise.allSettled([
+      apiFetch<{ user: UserInfo }>('/api/auth/me'),
+      apiFetch<{ totalCredits?: number; planCredits?: number }>('/api/wallet'),
+      apiFetch<{ simulations: RecentSim[] }>('/api/simulations'),
+    ]).then(([uRes, wRes, sRes]) => {
+      if (uRes.status === 'fulfilled' && uRes.value?.user) setUser(uRes.value.user);
+      if (wRes.status === 'fulfilled') {
+        setCredits(wRes.value.totalCredits ?? wRes.value.planCredits ?? 0);
+      }
+      if (sRes.status === 'fulfilled') {
+        setRecentSims((sRes.value.simulations || []).slice(0, 5));
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -100,8 +116,8 @@ export default function DashboardShell({
   };
 
   const navWorkspace = [
-    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/simulations', label: 'My Simulations', icon: FlaskConical },
+    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/personas', label: 'Consumer Personas', icon: Users },
     { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   ];
@@ -134,16 +150,16 @@ export default function DashboardShell({
         />
       )}
 
-      {/* SIDEBAR */}
+      {/* CHATGPT-STYLE SIDEBAR */}
       <aside className={`dashboard-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="dashboard-sidebar-header">
-          <Link href="/dashboard" className="dashboard-logo">
+          <Link href="/dashboard/simulations" className="dashboard-logo">
             <span className="dashboard-logo-icon">
-              <Sparkles size={20} />
+              <Sparkles size={19} />
             </span>
             <span>
               Market Trends
-              <small>AI INTELLIGENCE</small>
+              <small>CONSUMER AI</small>
             </span>
           </Link>
 
@@ -152,19 +168,18 @@ export default function DashboardShell({
             onClick={() => setSidebarOpen(false)}
             aria-label="Close menu"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <Link href="/dashboard/profile" className="dashboard-workspace" style={{ textDecoration: 'none' }}>
-          <span className="dashboard-workspace-avatar" aria-hidden="true">
-            {initials.slice(0, 1)}
-          </span>
-          <div>
-            <strong>{user?.name || 'My Workspace'}</strong>
-            <span>{user?.email || 'Personal account'}</span>
-          </div>
-          <ChevronDown size={16} />
+        {/* New Simulation (ChatGPT "New Chat" button) */}
+        <Link
+          href="/dashboard/simulations/new"
+          onClick={() => setSidebarOpen(false)}
+          className="cgpt-new-chat-btn"
+        >
+          <Plus size={17} />
+          <span>New Simulation</span>
         </Link>
 
         <div className="dashboard-nav-section">
@@ -178,12 +193,29 @@ export default function DashboardShell({
                 onClick={() => setSidebarOpen(false)}
                 className={`dashboard-nav-item ${isActive(item.href, item.exact) ? 'active' : ''}`}
               >
-                <Icon size={18} />
+                <Icon size={17} />
                 {item.label}
               </Link>
             );
           })}
         </div>
+
+        {recentSims.length > 0 && (
+          <div className="dashboard-nav-section">
+            <span className="dashboard-nav-label">RECENT CHATS</span>
+            {recentSims.map((sim) => (
+              <Link
+                key={sim._id}
+                href={`/dashboard/simulations/${sim._id}`}
+                onClick={() => setSidebarOpen(false)}
+                className={`cgpt-history-item ${pathname === `/dashboard/simulations/${sim._id}` ? 'active' : ''}`}
+              >
+                <MessageSquare size={14} />
+                <span>{sim.title}</span>
+              </Link>
+            ))}
+          </div>
+        )}
 
         <div className="dashboard-nav-section">
           <span className="dashboard-nav-label">PREFERENCES</span>
@@ -196,7 +228,7 @@ export default function DashboardShell({
                 onClick={() => setSidebarOpen(false)}
                 className={`dashboard-nav-item ${isActive(item.href) ? 'active' : ''}`}
               >
-                <Icon size={18} />
+                <Icon size={17} />
                 {item.label}
               </Link>
             );
@@ -204,19 +236,30 @@ export default function DashboardShell({
         </div>
 
         <div className="dashboard-sidebar-bottom">
-          <div className="dashboard-plan-card">
-            <div className="dashboard-plan-icon">
-              <Zap size={18} />
+          <Link href="/pricing" className="cgpt-plan-pill" onClick={() => setSidebarOpen(false)}>
+            <span className="cgpt-plan-pill-icon">
+              <Zap size={15} />
+            </span>
+            <div>
+              <strong>{credits !== null ? `${credits} Credits Left` : 'Explore Plans'}</strong>
+              <span>Upgrade workspace</span>
             </div>
-            <strong>Explore more with AI</strong>
-            <p>Discover your market with consumer simulations.</p>
-            <Link href="/pricing">
-              Explore plans <ArrowUpRight size={15} />
-            </Link>
-          </div>
+            <ArrowUpRight size={15} />
+          </Link>
+
+          <Link href="/dashboard/profile" className="dashboard-workspace" style={{ textDecoration: 'none', marginBottom: 10 }}>
+            <span className="dashboard-workspace-avatar" aria-hidden="true">
+              {initials.slice(0, 1)}
+            </span>
+            <div>
+              <strong>{user?.name || 'My Workspace'}</strong>
+              <span>{user?.email || 'Personal account'}</span>
+            </div>
+            <ChevronDown size={15} />
+          </Link>
 
           <button className="dashboard-logout" onClick={handleLogout}>
-            <LogOut size={18} />
+            <LogOut size={17} />
             Sign out
           </button>
         </div>
@@ -236,8 +279,8 @@ export default function DashboardShell({
             </button>
 
             <div className="dashboard-breadcrumb">
-              <Link href="/dashboard" style={{ color: 'inherit', textDecoration: 'none' }}>
-                Workspace
+              <Link href="/dashboard/simulations" style={{ color: 'inherit', textDecoration: 'none' }}>
+                Market Trends
               </Link>
               <span>/</span>
               <strong>{breadcrumb}</strong>
@@ -245,8 +288,14 @@ export default function DashboardShell({
           </div>
 
           <div className="dashboard-topbar-right">
+            {credits !== null && (
+              <Link href="/pricing" className="ui-badge purple" style={{ textDecoration: 'none', padding: '6px 12px' }}>
+                <Zap size={13} /> {credits} credits
+              </Link>
+            )}
+
             <label className="dashboard-search">
-              <Search size={17} />
+              <Search size={16} />
               <input
                 ref={searchRef}
                 type="search"
@@ -274,7 +323,7 @@ export default function DashboardShell({
                   setProfileOpen(false);
                 }}
               >
-                <Bell size={19} />
+                <Bell size={18} />
                 {unreadCount > 0 && <span />}
               </button>
 
@@ -292,12 +341,12 @@ export default function DashboardShell({
                   </div>
                   <div className="ui-popover-list">
                     <div className="ui-popover-item">
-                      <strong>Welcome to Market Trends AI</strong>
-                      <span>Your workspace is ready with 5 free starter credits.</span>
+                      <strong>Welcome to Market Trends</strong>
+                      <span>Start a chat simulation with 5 free starter credits.</span>
                     </div>
                     <div className="ui-popover-item">
-                      <strong>New Tier-2 & Tier-3 Persona Models</strong>
-                      <span>Simulate regional Indian consumer segments accurately.</span>
+                      <strong>Indian Consumer AI Ready</strong>
+                      <span>Test Tier-1, Tier-2, Tier-3 &amp; Rural segments interactively.</span>
                     </div>
                   </div>
                 </div>
@@ -317,7 +366,7 @@ export default function DashboardShell({
                 <span className="dashboard-profile-avatar">{initials.slice(0, 1)}</span>
                 <div>
                   <strong>{user?.name || 'My Account'}</strong>
-                  <span>Free workspace</span>
+                  <span>Workspace</span>
                 </div>
                 <ChevronDown size={15} />
               </button>
@@ -331,7 +380,7 @@ export default function DashboardShell({
                     <Settings size={16} /> Settings
                   </Link>
                   <Link href="/pricing" className="ui-menu-link" onClick={() => setProfileOpen(false)}>
-                    <CreditCard size={16} /> Plans & Credits
+                    <CreditCard size={16} /> Plans &amp; Credits
                   </Link>
                   <div className="ui-menu-divider" />
                   <button type="button" className="ui-menu-link danger" onClick={handleLogout}>
@@ -348,8 +397,8 @@ export default function DashboardShell({
           {children}
 
           <footer className="dashboard-footer">
-            <span>© 2026 Market Trends AI</span>
-            <span>Built for smarter business decisions.</span>
+            <span>© 2026 Market Trends</span>
+            <span>AI Consumer Intelligence Platform</span>
           </footer>
         </div>
       </section>

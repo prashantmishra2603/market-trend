@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Plus,
@@ -10,6 +11,8 @@ import {
   FlaskConical,
   Search,
   AlertCircle,
+  Send,
+  Sparkles,
 } from 'lucide-react';
 import DashboardShell from '@/components/DashboardShell';
 import { apiFetch, getAccessToken } from '@/lib/api';
@@ -29,32 +32,26 @@ interface Simulation {
 }
 
 export default function SimulationsPage() {
+  const router = useRouter();
   const [simulations, setSimulations] = useState<Simulation[]>([]);
   const [query, setQuery] = useState('');
+  const [ideaInput, setIdeaInput] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadSimulations = async () => {
+  useEffect(() => {
     const token = getAccessToken();
     if (!token) {
       setLoading(false);
       return;
     }
 
-    try {
-      setLoading(true);
-      const data = await apiFetch<{ simulations: Simulation[] }>('/api/simulations');
-      setSimulations(data.simulations || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load simulations.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadSimulations();
+    setLoading(true);
+    apiFetch<{ simulations: Simulation[] }>('/api/simulations')
+      .then((data) => setSimulations(data.simulations || []))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load simulations.'))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleDelete = async (id: string) => {
@@ -71,12 +68,19 @@ export default function SimulationsPage() {
       const data = await apiFetch<{ simulation: Simulation }>(`/api/simulations/${id}/run`, {
         method: 'POST',
       });
-      setSimulations((prev) =>
-        prev.map((s) => (s._id === id ? data.simulation : s))
-      );
+      setSimulations((prev) => prev.map((s) => (s._id === id ? data.simulation : s)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to run simulation.');
     }
+  };
+
+  const startIdeaChat = (idea: string) => {
+    const trimmed = idea.trim();
+    if (!trimmed) {
+      router.push('/dashboard/simulations/new');
+      return;
+    }
+    router.push(`/dashboard/simulations/new?idea=${encodeURIComponent(trimmed)}`);
   };
 
   const filtered = simulations.filter((s) => {
@@ -94,15 +98,51 @@ export default function SimulationsPage() {
       onSearchChange={setQuery}
       searchPlaceholder="Search simulations..."
     >
-      <div className="ui-page-header">
-        <div>
-          <h1>My Simulations</h1>
-          <p>Create, manage, and review your AI consumer market research runs.</p>
-        </div>
+      {/* ChatGPT-style Prompt Hero */}
+      <div className="cgpt-hero-box">
+        <span className="ui-badge purple" style={{ marginBottom: 12 }}>
+          <Sparkles size={13} /> MARKET TRENDS AI
+        </span>
+        <h1>What idea do you want to test today?</h1>
+        <p>
+          Start a step-by-step chat simulation and see how Indian consumers across Tier-1, Tier-2, and Tier-3 cities respond.
+        </p>
 
-        <Link href="/dashboard/simulations/new" className="ui-btn-primary">
-          <Plus size={18} /> New simulation
-        </Link>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            startIdeaChat(ideaInput);
+          }}
+          className="cgpt-composer"
+          style={{ position: 'static', maxWidth: 660, margin: '0 auto 14px' }}
+        >
+          <input
+            type="text"
+            value={ideaInput}
+            onChange={(e) => setIdeaInput(e.target.value)}
+            placeholder="e.g. Ayurvedic Sugar-Free Energy Drink at ₹45..."
+          />
+          <button type="submit" className="cgpt-send-btn" aria-label="Start simulation chat">
+            <Send size={17} />
+          </button>
+        </form>
+
+        <div className="cgpt-chips" style={{ justifyContent: 'center' }}>
+          {[
+            'Ayurvedic Sugar-Free Energy Drink',
+            'Hindi AI Coding & Interview App',
+            'Organic D2C Skincare Line',
+          ].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => startIdeaChat(preset)}
+              className="cgpt-chip"
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -112,7 +152,7 @@ export default function SimulationsPage() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 14, marginBottom: 22 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginBottom: 18 }}>
         <div className="ui-pill-tabs">
           {['all', 'completed', 'queued'].map((tab) => (
             <button
@@ -125,6 +165,10 @@ export default function SimulationsPage() {
             </button>
           ))}
         </div>
+
+        <Link href="/dashboard/simulations/new" className="ui-btn-primary">
+          <Plus size={16} /> New Simulation Chat
+        </Link>
       </div>
 
       {loading ? (
@@ -132,20 +176,20 @@ export default function SimulationsPage() {
           <p style={{ color: '#64748b', margin: 0 }}>Loading your simulations...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="ui-card" style={{ textAlign: 'center', padding: '56px 24px' }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: '#f3f0ff', color: '#704de0', display: 'grid', placeItems: 'center', margin: '0 auto 14px' }}>
-            {simulations.length === 0 ? <FlaskConical size={24} /> : <Search size={24} />}
+        <div className="ui-card" style={{ textAlign: 'center', padding: '48px 24px' }}>
+          <div style={{ width: 50, height: 50, borderRadius: 14, background: '#f3f0ff', color: '#704de0', display: 'grid', placeItems: 'center', margin: '0 auto 14px' }}>
+            {simulations.length === 0 ? <FlaskConical size={23} /> : <Search size={23} />}
           </div>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1e293b', margin: '0 0 6px' }}>
             {simulations.length === 0 ? 'No simulations yet' : 'No matching simulations'}
           </h2>
-          <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 22px' }}>
+          <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 20px' }}>
             {simulations.length === 0
-              ? 'Launch your first AI consumer simulation to validate pricing, positioning, and demand.'
+              ? 'Type your product idea above or click a preset chip to launch your first simulation.'
               : 'Try adjusting your search query or status filter.'}
           </p>
           <Link href="/dashboard/simulations/new" className="ui-btn-primary">
-            <Plus size={17} /> Create first simulation
+            <Plus size={16} /> Start first simulation
           </Link>
         </div>
       ) : (
@@ -180,7 +224,7 @@ export default function SimulationsPage() {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Link href={`/dashboard/simulations/${sim._id}`} className="ui-btn-secondary" style={{ flex: 1 }}>
-                    <Eye size={15} /> View
+                    <Eye size={15} /> View report
                   </Link>
                   {sim.status !== 'completed' && (
                     <button type="button" onClick={() => handleRun(sim._id)} className="ui-btn-primary">

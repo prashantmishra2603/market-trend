@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       <div className="ui-card" style={{ maxWidth: 780, margin: '0 auto', padding: 36 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#1e293b' }}>
-            <Sparkles size={18} color="#704de0" /> Market Trends AI
+            <Sparkles size={18} color="#704de0" /> Market Trends
           </span>
           <Link href="/" className="ui-btn-secondary">
             <ArrowLeft size={15} /> Home

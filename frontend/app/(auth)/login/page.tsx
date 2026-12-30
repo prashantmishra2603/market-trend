@@ -29,7 +29,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (getAccessToken()) {
-      router.replace('/dashboard');
+      router.replace('/dashboard/simulations');
     }
   }, [router]);
 
@@ -57,7 +57,7 @@ export default function LoginPage() {
         setAccessToken(data.accessToken);
       }
 
-      router.push('/dashboard');
+      router.push('/dashboard/simulations');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to login. Please try again.');
     } finally {
@@ -76,7 +76,7 @@ export default function LoginPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={23} />
               </span>
-              <span>Market Trends AI</span>
+              <span>Market Trends</span>
             </Link>
 
             <div className="auth-brand-content">
@@ -120,7 +120,7 @@ export default function LoginPage() {
           </div>
 
           <div className="auth-brand-bottom">
-            <span>© 2026 Market Trends AI</span>
+            <span>© 2026 Market Trends</span>
             <span>Built for smarter business decisions.</span>
           </div>
         </section>
@@ -133,7 +133,7 @@ export default function LoginPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={21} />
               </span>
-              <span>Market Trends AI</span>
+              <span>Market Trends</span>
             </div>
 
             <div className="auth-heading">
@@ -251,7 +251,7 @@ export default function LoginPage() {
             </form>
 
             <div className="auth-divider">
-              <span>NEW TO MARKET TRENDS AI?</span>
+              <span>NEW TO MARKET TRENDS?</span>
             </div>
 
             <p className="auth-footer">
