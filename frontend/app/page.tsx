@@ -2,7 +2,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getAccessToken } from '@/lib/api';
 import {
   ArrowRight,
   Sparkles,
@@ -99,6 +100,11 @@ const audiences = [
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    setLoggedIn(!!getAccessToken());
+  }, []);
 
   return (
     <main className="home-page">
@@ -110,7 +116,7 @@ export default function HomePage() {
             <span className="home-logo-icon">
               <Sparkles size={22} />
             </span>
-            <span>Market Trends<span className="home-logo-ai"> AI</span></span>
+            <span>Market Trents</span>
           </Link>
 
           <nav className={`home-nav-links ${menuOpen ? 'open' : ''}`}>
@@ -123,15 +129,26 @@ export default function HomePage() {
             <a href="#solutions" onClick={() => setMenuOpen(false)}>
               Solutions
             </a>
+            <Link href="/pricing" onClick={() => setMenuOpen(false)}>
+              Pricing
+            </Link>
           </nav>
 
           <div className="home-nav-actions">
-            <Link href="/login" className="home-login-link">
-              Sign in
-            </Link>
-            <Link href="/signup" className="home-nav-cta">
-              Get started <ArrowRight size={16} />
-            </Link>
+            {loggedIn ? (
+              <Link href="/dashboard/simulations" className="home-nav-cta">
+                My Simulations <ArrowRight size={16} />
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="home-login-link">
+                  Sign in
+                </Link>
+                <Link href="/signup" className="home-nav-cta">
+                  Get started <ArrowRight size={16} />
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -168,8 +185,8 @@ export default function HomePage() {
             </p>
 
             <div className="home-hero-actions">
-              <Link href="/signup" className="home-primary-btn">
-                Start exploring <ArrowRight size={18} />
+              <Link href={loggedIn ? '/dashboard/simulations' : '/signup'} className="home-primary-btn">
+                {loggedIn ? 'Open My Simulations' : 'Start exploring'} <ArrowRight size={18} />
               </Link>
 
               <a href="#how-it-works" className="home-secondary-btn">
@@ -451,7 +468,7 @@ export default function HomePage() {
                 <span className="home-logo-icon">
                   <Sparkles size={21} />
                 </span>
-                <span>Market Trends<span className="home-logo-ai"> AI</span></span>
+                <span>Market Trents</span>
               </Link>
 
               <p>
@@ -483,7 +500,7 @@ export default function HomePage() {
           </div>
 
           <div className="home-footer-bottom">
-            <span>© 2026 Market Trends AI. All rights reserved.</span>
+            <span>© 2026 Market Trents. All rights reserved.</span>
             <span>Made for smarter market research.</span>
           </div>
         </div>

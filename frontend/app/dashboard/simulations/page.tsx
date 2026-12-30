@@ -101,7 +101,7 @@ export default function SimulationsPage() {
       {/* ChatGPT-style Prompt Hero */}
       <div className="cgpt-hero-box">
         <span className="ui-badge purple" style={{ marginBottom: 12 }}>
-          <Sparkles size={13} /> MARKET TRENDS AI
+          <Sparkles size={13} /> MARKET TRENTS AI
         </span>
         <h1>What idea do you want to test today?</h1>
         <p>

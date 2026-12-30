@@ -158,7 +158,7 @@ export default function DashboardShell({
               <Sparkles size={19} />
             </span>
             <span>
-              Market Trends
+              Market Trents
               <small>CONSUMER AI</small>
             </span>
           </Link>
@@ -280,7 +280,7 @@ export default function DashboardShell({
 
             <div className="dashboard-breadcrumb">
               <Link href="/dashboard/simulations" style={{ color: 'inherit', textDecoration: 'none' }}>
-                Market Trends
+                Market Trents
               </Link>
               <span>/</span>
               <strong>{breadcrumb}</strong>
@@ -341,7 +341,7 @@ export default function DashboardShell({
                   </div>
                   <div className="ui-popover-list">
                     <div className="ui-popover-item">
-                      <strong>Welcome to Market Trends</strong>
+                      <strong>Welcome to Market Trents</strong>
                       <span>Start a chat simulation with 5 free starter credits.</span>
                     </div>
                     <div className="ui-popover-item">
@@ -397,7 +397,7 @@ export default function DashboardShell({
           {children}
 
           <footer className="dashboard-footer">
-            <span>© 2026 Market Trends</span>
+            <span>© 2026 Market Trents</span>
             <span>AI Consumer Intelligence Platform</span>
           </footer>
         </div>

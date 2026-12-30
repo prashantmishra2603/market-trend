@@ -49,7 +49,7 @@ function ChatSimulationContent() {
         {
           id: 'ai-1',
           role: 'ai',
-          text: 'Hi! I’m Market Trends. What product, service, or business idea would you like to test today?',
+          text: 'Hi! I’m Market Trents. What product, service, or business idea would you like to test today?',
         },
         { id: 'u-1', role: 'user', text: initialIdea },
         {
@@ -296,7 +296,7 @@ function ChatSimulationContent() {
         <div className="cgpt-chat-header">
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1e293b', margin: 0 }}>
-              Market Trends Assistant
+              Market Trents Assistant
             </h1>
             <p style={{ fontSize: 13.5, color: '#64748b', margin: '3px 0 0' }}>
               Answer 4 quick questions one by one to simulate Indian consumer reactions.

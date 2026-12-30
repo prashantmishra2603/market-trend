@@ -76,7 +76,7 @@ export default function LoginPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={23} />
               </span>
-              <span>Market Trends</span>
+              <span>Market Trents</span>
             </Link>
 
             <div className="auth-brand-content">
@@ -120,7 +120,7 @@ export default function LoginPage() {
           </div>
 
           <div className="auth-brand-bottom">
-            <span>© 2026 Market Trends</span>
+            <span>© 2026 Market Trents</span>
             <span>Built for smarter business decisions.</span>
           </div>
         </section>
@@ -133,7 +133,7 @@ export default function LoginPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={21} />
               </span>
-              <span>Market Trends</span>
+              <span>Market Trents</span>
             </div>
 
             <div className="auth-heading">
@@ -251,7 +251,7 @@ export default function LoginPage() {
             </form>
 
             <div className="auth-divider">
-              <span>NEW TO MARKET TRENDS?</span>
+              <span>NEW TO MARKET TRENTS?</span>
             </div>
 
             <p className="auth-footer">

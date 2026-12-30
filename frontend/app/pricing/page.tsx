@@ -57,7 +57,7 @@ export default function PricingPage() {
             <span style={{ width: 34, height: 34, borderRadius: 10, background: '#704de0', color: '#fff', display: 'grid', placeItems: 'center' }}>
               <Sparkles size={18} />
             </span>
-            Market Trends
+            Market Trents
           </Link>
 
           <Link href={loggedIn ? '/dashboard' : '/login'} className="ui-btn-secondary">

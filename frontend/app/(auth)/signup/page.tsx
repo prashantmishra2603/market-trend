@@ -99,7 +99,7 @@ export default function SignupPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={23} />
               </span>
-              <span>Market Trends</span>
+              <span>Market Trents</span>
             </Link>
 
             <div className="auth-brand-content">
@@ -144,7 +144,7 @@ export default function SignupPage() {
           </div>
 
           <div className="auth-brand-bottom">
-            <span>© 2026 Market Trends</span>
+            <span>© 2026 Market Trents</span>
             <span>Build. Validate. Launch.</span>
           </div>
         </section>
@@ -157,14 +157,14 @@ export default function SignupPage() {
               <span className="auth-logo-icon">
                 <Sparkles size={21} />
               </span>
-              <span>Market Trends</span>
+              <span>Market Trents</span>
             </div>
 
             <div className="auth-heading">
               <span className="auth-welcome">GET STARTED FOR FREE</span>
               <h1>Create your account</h1>
               <p>
-                Join Market Trends and start exploring your market.
+                Join Market Trents and start exploring your market.
               </p>
             </div>
 
