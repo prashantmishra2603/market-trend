@@ -3323,3 +3323,178 @@
   margin: 0 auto 20px;
   max-width: 540px;
 }
+
+/* ── Executive Pearl White + Royal Indigo & Ocean Teal Theme ────────────── */
+.dashboard-layout {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.08) 0%, transparent 38%),
+    radial-gradient(circle at 88% 18%, rgba(79, 70, 229, 0.07) 0%, transparent 40%),
+    #f5f7fb;
+  color: #0f172a;
+}
+
+.dashboard-sidebar {
+  background: rgba(255, 255, 255, 0.96);
+  border-right: 1px solid #e5e9f2;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
+}
+
+.dashboard-logo-icon {
+  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+}
+
+.dashboard-logo small {
+  color: #0284c7;
+}
+
+.dashboard-topbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e5e9f2;
+}
+
+.dashboard-nav-item {
+  color: #475569;
+  border-radius: 10px;
+}
+
+.dashboard-nav-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dashboard-nav-item.active {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+  color: #3730a3;
+  box-shadow: inset 3px 0 0 #4f46e5;
+}
+
+.dashboard-workspace {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.dashboard-workspace:hover {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.dashboard-workspace-avatar,
+.dashboard-profile-avatar {
+  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+  color: #ffffff;
+}
+
+.cgpt-new-chat-btn,
+.ui-btn-primary,
+.dashboard-primary-button,
+.cgpt-send-btn,
+.cgpt-bubble-user,
+.cgpt-avatar.ai,
+.auth-submit {
+  background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24);
+}
+
+.cgpt-new-chat-btn:hover,
+.ui-btn-primary:hover:not(:disabled),
+.dashboard-primary-button:hover {
+  box-shadow: 0 12px 26px rgba(2, 132, 199, 0.3);
+}
+
+.cgpt-history-item:hover,
+.cgpt-history-item.active {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.cgpt-plan-pill {
+  background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+  border: 1px solid #bae6fd;
+}
+
+.cgpt-plan-pill:hover {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+  border-color: #7dd3fc;
+}
+
+.cgpt-plan-pill-icon {
+  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+}
+
+.dashboard-hero-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #0f766e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+}
+
+.ui-card,
+.dashboard-stat-card,
+.dashboard-panel,
+.dashboard-quick-card,
+.cgpt-hero-box,
+.cgpt-bubble-ai {
+  background: #ffffff;
+  border: 1px solid #e5e9f2;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.035);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ui-card:hover,
+.dashboard-stat-card:hover,
+.dashboard-quick-card:hover {
+  transform: translateY(-2px);
+  border-color: #c7d2fe;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.08);
+}
+
+.cgpt-hero-box {
+  background:
+    radial-gradient(circle at top right, rgba(14, 165, 233, 0.09), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(79, 70, 229, 0.07), transparent 45%),
+    #ffffff;
+  border-radius: 20px;
+}
+
+.cgpt-chip {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+}
+
+.cgpt-chip:hover {
+  background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.cgpt-composer {
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+
+.cgpt-composer:focus-within {
+  border-color: #4f46e5;
+  box-shadow: 0 14px 34px rgba(79, 70, 229, 0.14), 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.ui-badge.purple {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.ui-pill-tab.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.22);
+}
+
+.ui-bar-fill {
+  background: linear-gradient(180deg, #4f46e5 0%, #0ea5e9 100%);
+}
+
+.auth-brand {
+  background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f766e 100%);
+}
