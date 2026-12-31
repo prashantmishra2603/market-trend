@@ -3602,3 +3602,136 @@
 .home-section-eyebrow {
   color: #0284c7;
 }
+
+/* ── Mobile Responsive & Visual Polish for Home Page ────────────────────── */
+.home-page {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.home-nav-inner {
+  gap: 12px;
+}
+
+.home-logo {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.home-nav-cta,
+.home-primary-btn,
+.home-secondary-btn,
+.home-cta-button {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.home-hero-actions a,
+.home-cta-button {
+  justify-content: center;
+  text-align: center;
+}
+
+.home-announcement {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .home-nav-inner {
+    min-height: 66px;
+    padding: 0 16px;
+  }
+
+  .home-nav-links.open {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 20px 20px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  }
+}
+
+@media (max-width: 600px) {
+  .home-container {
+    width: calc(100% - 28px);
+  }
+
+  .home-nav-inner {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .home-logo {
+    font-size: 16.5px;
+    gap: 8px;
+  }
+
+  .home-logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .home-nav-actions {
+    gap: 8px;
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .home-nav-cta {
+    padding: 8px 11px;
+    font-size: 12px;
+    border-radius: 9px;
+    gap: 5px;
+  }
+
+  .home-menu-toggle {
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .home-hero {
+    padding: 40px 0 52px;
+  }
+
+  .home-hero h1 {
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  .home-hero-description {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .home-hero-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .home-hero-actions a,
+  .home-primary-btn,
+  .home-secondary-btn,
+  .home-cta-button {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 14.5px;
+    border-radius: 12px;
+  }
+
+  .home-cta-box {
+    padding: 28px 18px;
+    border-radius: 18px;
+  }
+}
