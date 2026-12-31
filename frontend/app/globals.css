@@ -3973,3 +3973,23 @@
   box-sizing: border-box;
   max-width: 100%;
 }
+
+/* ── Fix Avatar Specificity Over `.dashboard-profile span` ─────────────── */
+.dashboard-profile .dashboard-profile-avatar,
+.dashboard-workspace .dashboard-workspace-avatar {
+  display: grid;
+  place-items: center;
+  margin-top: 0;
+  padding: 0;
+  line-height: 1;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.dashboard-profile > div > span,
+.dashboard-workspace > div > span {
+  display: block;
+  margin-top: 2px;
+}
