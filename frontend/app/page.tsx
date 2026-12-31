@@ -447,7 +447,7 @@ export default function HomePage() {
               possibilities for your business.
             </p>
 
-            <Link href="/signup" className="home-cta-button">
+            <Link href={loggedIn ? '/dashboard/simulations' : '/signup'} className="home-cta-button">
               Create your free account <ArrowRight size={18} />
             </Link>
 
