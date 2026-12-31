@@ -3965,3 +3965,11 @@
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
   }
 }
+
+/* ── Global Button Box-Sizing & Responsive Safety ──────────────────────── */
+.ui-btn-primary,
+.ui-btn-secondary,
+.ui-btn-danger {
+  box-sizing: border-box;
+  max-width: 100%;
+}

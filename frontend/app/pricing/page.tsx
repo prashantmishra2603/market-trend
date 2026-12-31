@@ -50,31 +50,31 @@ export default function PricingPage() {
   ];
 
   return (
-    <main style={{ minHeight: '100vh', background: '#f7f8fc', color: '#1e293b', padding: '48px 20px' }}>
+    <main style={{ minHeight: '100vh', background: '#f5f7fb', color: '#0f172a', padding: '28px 16px 56px', overflowX: 'clip' }}>
       <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 40 }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#1e293b', fontWeight: 800, fontSize: 18 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, background: '#704de0', color: '#fff', display: 'grid', placeItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 32 }}>
+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#0f172a', fontWeight: 800, fontSize: 18 }}>
+            <span style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
               <Sparkles size={18} />
             </span>
             Market Trents
           </Link>
 
-          <Link href={loggedIn ? '/dashboard' : '/login'} className="ui-btn-secondary">
-            <ArrowLeft size={16} /> {loggedIn ? 'Back to workspace' : 'Sign in'}
+          <Link href={loggedIn ? '/dashboard/simulations' : '/login'} className="ui-btn-secondary" style={{ fontSize: 13.5, padding: '9px 14px' }}>
+            <ArrowLeft size={15} /> {loggedIn ? 'Back to workspace' : 'Sign in'}
           </Link>
         </div>
 
-        <div style={{ textAlign: 'center', marginBottom: 44 }}>
+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <span className="ui-badge purple" style={{ marginBottom: 12 }}>TRANSPARENT PRICING</span>
-          <h1 style={{ fontSize: 38, fontWeight: 800, color: '#1e293b', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: 'clamp(26px, 5vw, 38px)', fontWeight: 800, color: '#0f172a', margin: '0 0 12px', letterSpacing: '-0.02em', lineHeight: 1.18 }}>
             Plans built for Indian market research
           </h1>
-          <p style={{ fontSize: 16, color: '#64748b', maxWidth: 560, margin: '0 auto 24px' }}>
+          <p style={{ fontSize: 15.5, color: '#64748b', maxWidth: 560, margin: '0 auto 22px' }}>
             Start free with 5 consumer simulation credits and scale as your product grows.
           </p>
 
-          <div style={{ display: 'inline-flex', padding: 4, borderRadius: 999, background: '#ffffff', border: '1px solid #e2e6f2' }}>
+          <div style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: 4, borderRadius: 999, background: '#ffffff', border: '1px solid #e2e6f2', maxWidth: '100%' }}>
             <button
               type="button"
               onClick={() => setAnnual(false)}
