@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Lock, Bell, Key, Trash2, CheckCircle, AlertCircle } from 'lucide-react';
+import { User, Lock, Bell, Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import DashboardShell from '@/components/DashboardShell';
 import { apiFetch, getAccessToken, setAccessToken } from '@/lib/api';
 
@@ -15,7 +15,6 @@ export default function SettingsPage() {
   const [notify, setNotify] = useState(true);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [apiKey, setApiKey] = useState('mtai_live_••••••••••••984a');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -80,7 +79,7 @@ export default function SettingsPage() {
       <div className="ui-page-header">
         <div>
           <h1>Workspace Settings</h1>
-          <p>Manage your profile, security credentials, API keys, and notification preferences.</p>
+          <p>Manage your profile, security credentials, and notification preferences.</p>
         </div>
       </div>
 
@@ -159,22 +158,10 @@ export default function SettingsPage() {
           <h2 className="ui-card-title"><Bell size={18} color="#704de0" /> Notifications</h2>
           <p className="ui-card-subtitle">Control when we notify you about completed research runs.</p>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: '#334155', cursor: 'pointer', marginBottom: 18 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: '#334155', cursor: 'pointer' }}>
             <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} style={{ accentColor: '#704de0' }} />
             Email me when AI simulations finish running
           </label>
-
-          <h3 className="ui-card-title" style={{ marginTop: 12 }}><Key size={17} color="#704de0" /> API key</h3>
-          <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-            <input readOnly value={apiKey} className="ui-input" />
-            <button
-              type="button"
-              onClick={() => setApiKey(`mtai_live_${Math.random().toString(36).slice(2, 12)}`)}
-              className="ui-btn-secondary"
-            >
-              Regenerate
-            </button>
-          </div>
         </div>
 
         <div className="ui-card" style={{ borderColor: '#fecaca', background: '#fffafa' }}>
